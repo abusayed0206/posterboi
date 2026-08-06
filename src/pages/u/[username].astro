@@ -1,0 +1,285 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import SizeConfig from '../../components/SizeConfig.astro';
+import { fetchDiary } from '../../lib/letterboxd';
+
+export const prerender = false;
+
+const { username } = Astro.params;
+if (!username) {
+  return Astro.redirect('/');
+}
+
+const { entries, error } = await fetchDiary(username);
+---
+
+<Layout
+  title={`${username} — poster wall · posterboi`}
+  description={`Recently watched by ${username} on Letterboxd.`}
+  noindex={true}
+  canonical={`u/${username}`}
+>
+  <main class="page">
+    <nav class="page-nav">
+      <a href="/" class="back-link">&larr; posterboi</a>
+    </nav>
+
+    {error ? (
+      <div class="error-state">
+        <div class="error-code">404</div>
+        <p class="error-message">{error}</p>
+        <a href="/" class="error-link">BACK TO SEARCH</a>
+      </div>
+    ) : entries.length === 0 ? (
+      <div class="empty-state">
+        <p>No diary entries found.</p>
+        <a href="/" class="error-link">BACK TO SEARCH</a>
+      </div>
+    ) : (
+      <>
+        <header class="page-header">
+          <div class="page-header-left">
+            <h1 class="page-title">{username}</h1>
+            <a
+              class="profile-link"
+              href={`https://letterboxd.com/${username}/`}
+              target="_blank"
+              rel="noopener"
+            >
+              letterboxd &nearr;
+            </a>
+          </div>
+          <div class="page-header-actions">
+            <SizeConfig maxCount={entries.length} />
+            <button class="download-btn" type="button" id="download-btn">DOWNLOAD PNG</button>
+          </div>
+        </header>
+
+        <div class="poster-preview" id="poster-preview"></div>
+
+        <script is:inline set:html={`
+          window.__PB_ENTRIES__ = ${JSON.stringify(entries.map(e => ({ title: e.title, poster: e.poster })))};
+          window.__PB_USERNAME__ = ${JSON.stringify(username)};
+        `} />
+      </>
+    )}
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <span class="footer-brand">posterboi</span>
+        <span class="footer-sep">/</span>
+        <span>not affiliated with letterboxd</span>
+      </div>
+    </footer>
+  </main>
+</Layout>
+
+<style>
+  .page {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 2rem;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Nav ── */
+  .page-nav {
+    margin-bottom: 1.5rem;
+  }
+
+  .back-link {
+    font-family: var(--pb-font-mono);
+    font-size: 0.7rem;
+    color: var(--pb-text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .back-link:hover {
+    color: var(--pb-accent);
+  }
+
+  /* ── Header ── */
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--pb-border);
+  }
+
+  .page-header-left {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+
+  .page-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .page-title {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--pb-accent);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    line-height: 1.2;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* ── States ── */
+  .error-state,
+  .empty-state {
+    text-align: center;
+    padding: 5rem 1rem;
+  }
+
+  .error-code {
+    font-size: 4.5rem;
+    font-weight: 700;
+    color: var(--pb-border);
+    letter-spacing: -0.04em;
+    line-height: 1;
+    margin-bottom: 1.25rem;
+  }
+
+  .error-message {
+    color: var(--pb-text-muted);
+    font-family: var(--pb-font-mono);
+    font-size: 0.75rem;
+    margin: 0 0 2rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .error-link {
+    display: inline-block;
+    font-family: var(--pb-font-mono);
+    font-size: 0.65rem;
+    color: var(--pb-accent);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .error-link:hover {
+    color: var(--pb-accent-dim);
+  }
+
+  .empty-state p {
+    color: var(--pb-text-dim);
+    font-family: var(--pb-font-mono);
+    font-size: 0.75rem;
+    margin: 0 0 2rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  /* ── Footer ── */
+  .footer {
+    margin-top: auto;
+    padding-top: 3rem;
+    padding-bottom: 0.5rem;
+    text-align: center;
+  }
+
+  .footer-inner {
+    font-family: var(--pb-font-mono);
+    font-size: 0.6rem;
+    color: var(--pb-text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+  }
+
+  .footer-brand {
+    color: var(--pb-accent);
+    font-weight: 500;
+  }
+
+  .footer-sep {
+    color: var(--pb-border);
+  }
+
+  /* ── Mobile — 480px ── */
+  @media (max-width: 480px) {
+    .page {
+      padding: 1.5rem 1rem;
+    }
+    .page-title {
+      font-size: 1rem;
+    }
+    .page-header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .page-header-actions {
+      width: 100%;
+    }
+    .error-state,
+    .empty-state {
+      padding: 3rem 1rem;
+    }
+    .error-code {
+      font-size: 3rem;
+    }
+  }
+</style>
+
+<script>
+  import { downloadPosterWall } from '../../scripts/downloadPosterWall';
+  import { renderPosterPreview } from '../../scripts/posterPreview';
+  import { DEFAULT_POSTERS } from '../../scripts/posterSizes';
+
+  const entries = (window as any).__PB_ENTRIES__ as { title: string; poster: string | null }[] | undefined;
+  const username = (window as any).__PB_USERNAME__ as string | undefined;
+
+  const btn = document.getElementById('download-btn') as HTMLButtonElement | null;
+  if (btn && entries && username) {
+    btn.addEventListener('click', async () => {
+      const root = document.getElementById('size-config');
+      const getter = root && (root as any).__getSizeConfig;
+      const cfg = getter ? getter() : { width: 1920, height: 1080, count: Math.min(DEFAULT_POSTERS, entries.length) };
+
+      btn.disabled = true;
+      btn.textContent = 'GENERATING...';
+      try {
+        await downloadPosterWall(entries, username, cfg);
+      } catch {
+        alert('Download failed. Please try again.');
+      }
+      btn.disabled = false;
+      btn.textContent = 'DOWNLOAD PNG';
+    });
+  }
+
+  // Live preview (primary display)
+  const previewContainer = document.getElementById('poster-preview');
+  if (previewContainer && entries && username) {
+    const sizeConfig = document.getElementById('size-config');
+    const getter = sizeConfig && (sizeConfig as any).__getSizeConfig;
+    const cfg = getter ? getter() : { width: 1920, height: 1080, count: Math.min(DEFAULT_POSTERS, entries.length) };
+    renderPosterPreview(previewContainer, entries, username, cfg);
+
+    sizeConfig?.addEventListener('sizeconfigchange', () => {
+      const c = (sizeConfig as any).__getSizeConfig?.() || cfg;
+      renderPosterPreview(previewContainer, entries, username, c);
+    });
+  }
+</script>

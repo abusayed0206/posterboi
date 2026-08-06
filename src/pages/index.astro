@@ -1,11 +1,372 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
 ---
 
-<Layout>
-	<Welcome />
+<Layout title="posterboi" description="Type a Letterboxd username. Get their poster wall." canonical="/">
+  <main class="page">
+    <section class="hero">
+      <div class="hero-lockup">
+        <img class="hero-icon" src="/icon.png" alt="" width="48" height="48" />
+        <div class="hero-brand">posterboi</div>
+      </div>
+      <p class="hero-sub">Type a Letterboxd username. Get their poster wall.</p>
+
+      <form class="search-form" id="search-form">
+        <input
+          type="text"
+          id="username-input"
+          class="search-input"
+          placeholder="LETTERBOXD USERNAME"
+          autocomplete="off"
+          spellcheck="false"
+          required
+        />
+        <button type="submit" class="search-button">FETCH</button>
+      </form>
+    </section>
+
+    <div id="status" class="status" aria-live="polite"></div>
+
+    <div id="results" class="results"></div>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <span class="footer-brand">posterboi</span>
+        <span class="footer-sep">/</span>
+        <span>not affiliated with letterboxd</span>
+      </div>
+    </footer>
+  </main>
 </Layout>
+
+<style>
+  .page {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 2rem;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Hero — vertically centered ── */
+  .hero {
+    text-align: center;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 0;
+  }
+
+  .hero-lockup {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-bottom: 0.875rem;
+  }
+
+  .hero-icon {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 8px;
+  }
+
+  .hero-brand {
+    font-family: var(--pb-font-display);
+    font-size: 3.25rem;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    color: var(--pb-accent);
+    line-height: 1;
+    text-transform: lowercase;
+  }
+
+  .hero-sub {
+    margin: 0 0 2.5rem;
+    color: var(--pb-text-muted);
+    font-family: var(--pb-font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* ── Search ── */
+  .search-form {
+    display: flex;
+    gap: 0;
+    max-width: 420px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .search-input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.75rem 1rem;
+    font-size: 0.8rem;
+    font-family: var(--pb-font-mono);
+    background: var(--pb-surface);
+    color: var(--pb-text);
+    border: 1px solid var(--pb-border);
+    border-right: none;
+    outline: none;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-radius: 6px 0 0 6px;
+  }
+
+  .search-input::placeholder {
+    color: var(--pb-text-dim);
+  }
+
+  .search-input:focus {
+    border-color: var(--pb-accent);
+  }
+
+  .search-button {
+    padding: 0.75rem 1.5rem;
+    font-size: 0.7rem;
+    font-family: var(--pb-font-mono);
+    font-weight: 500;
+    background: var(--pb-accent);
+    color: #ffffff;
+    border: 1px solid var(--pb-accent);
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    border-radius: 0 6px 6px 0;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .search-button:hover {
+    background: var(--pb-accent-dim);
+    border-color: var(--pb-accent-dim);
+  }
+
+  .search-button:active {
+    background: #007a47;
+    border-color: #007a47;
+  }
+
+  .search-button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    background: var(--pb-border);
+    border-color: var(--pb-border);
+    color: var(--pb-text-dim);
+  }
+
+  /* ── Status ── */
+  .status {
+    text-align: center;
+    min-height: 1.5rem;
+    margin-bottom: 1rem;
+    color: var(--pb-text-muted);
+    font-family: var(--pb-font-mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .status.has-error {
+    color: var(--pb-error);
+  }
+
+  /* ── Results ── */
+  .results {
+    flex: 1;
+    margin-top: 0.5rem;
+  }
+
+  /* ── Footer ── */
+  .footer {
+    margin-top: auto;
+    padding-top: 3rem;
+    padding-bottom: 0.5rem;
+    text-align: center;
+  }
+
+  .footer-inner {
+    font-family: var(--pb-font-mono);
+    font-size: 0.6rem;
+    color: var(--pb-text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+  }
+
+  .footer-brand {
+    color: var(--pb-accent);
+    font-weight: 500;
+  }
+
+  .footer-sep {
+    color: var(--pb-border);
+  }
+
+  /* ── Mobile — 480px ── */
+  @media (max-width: 480px) {
+    .page {
+      padding: 1.5rem 1rem;
+    }
+    .hero {
+      padding: 1rem 0;
+    }
+    .hero-lockup {
+      gap: 0.5rem;
+    }
+    .hero-icon {
+      width: 36px;
+      height: 36px;
+    }
+    .hero-brand {
+      font-size: 2.25rem;
+    }
+    .hero-sub {
+      font-size: 0.6rem;
+      margin-bottom: 1.75rem;
+    }
+    .search-form {
+      flex-direction: column;
+    }
+    .search-input {
+      border-right: 1px solid var(--pb-border);
+      border-bottom: none;
+      border-radius: 6px 6px 0 0;
+    }
+    .search-button {
+      border-radius: 0 0 6px 6px;
+    }
+  }
+</style>
+
+<script>
+  import { downloadPosterWall } from '../scripts/downloadPosterWall';
+  import { initSizeConfig } from '../scripts/sizeConfig';
+  import { renderPosterPreview } from '../scripts/posterPreview';
+
+  const form = document.getElementById('search-form') as HTMLFormElement;
+  const input = document.getElementById('username-input') as HTMLInputElement;
+  const status = document.getElementById('status') as HTMLDivElement;
+  const results = document.getElementById('results') as HTMLDivElement;
+
+  let currentEntries: { title: string; poster: string | null }[] = [];
+  let currentUsername = '';
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const username = input.value.trim();
+    if (!username) return;
+
+    status.textContent = 'FETCHING...';
+    status.className = 'status';
+    results.innerHTML = '';
+    currentEntries = [];
+    currentUsername = username;
+    (form.querySelector('button') as HTMLButtonElement).disabled = true;
+
+    try {
+      const res = await fetch(`/api/diary.json?username=${encodeURIComponent(username)}`);
+      const data = await res.json();
+
+      if (data.error) {
+        status.textContent = data.error;
+        status.className = 'status has-error';
+        results.innerHTML = '';
+      } else if (!data.entries || data.entries.length === 0) {
+        status.textContent = '';
+        results.innerHTML = '<div class="results-empty">No diary entries found.</div>';
+        window.history.pushState({}, '', `/u/${encodeURIComponent(username)}`);
+      } else {
+        status.textContent = '';
+        currentEntries = data.entries;
+
+        // Build header
+        const header = document.createElement('div');
+        header.className = 'results-header';
+        header.innerHTML = `
+          <div class="results-header-left">
+            <h2>${username}</h2>
+            <a class="profile-link" href="https://letterboxd.com/${encodeURIComponent(username)}/" target="_blank" rel="noopener">letterboxd &nearr;</a>
+          </div>
+        `;
+
+        // Insert size config placeholder + download button
+        const actions = document.createElement('div');
+        actions.className = 'results-header-actions';
+
+        const configSlot = document.createElement('div');
+        configSlot.id = 'results-size-config';
+        actions.appendChild(configSlot);
+
+        const dlBtn = document.createElement('button');
+        dlBtn.className = 'download-btn';
+        dlBtn.type = 'button';
+        dlBtn.textContent = 'DOWNLOAD PNG';
+        actions.appendChild(dlBtn);
+
+        header.appendChild(actions);
+        results.appendChild(header);
+
+        // Mount SizeConfig HTML into the slot
+        const scTemplate = document.createElement('template');
+        scTemplate.innerHTML = `<div class="size-config" id="size-config" data-max-count="${data.entries.length}"><div class="sc-row"><label class="sc-label" for="sc-preset">SIZE</label><select class="sc-select" id="sc-preset"><option value="__custom__" selected>CUSTOM</option></select></div><div class="sc-row"><label class="sc-label" for="sc-width">W</label><input class="sc-input" type="number" id="sc-width" min="64" max="8192" value="1920" /><label class="sc-label sc-sep" for="sc-height">H</label><input class="sc-input" type="number" id="sc-height" min="64" max="8192" value="1080" /></div><div class="sc-row"><label class="sc-label" for="sc-count">POSTERS</label><select class="sc-select" id="sc-count"><option value="24" selected>24</option></select></div></div>`;
+        const scNode = scTemplate.content.firstElementChild!;
+        configSlot.appendChild(scNode);
+
+        // Initialize size config via shared module
+        initSizeConfig(scNode, data.entries.length);
+
+        // Preview container (primary display)
+        const previewContainer = document.createElement('div');
+        previewContainer.className = 'poster-preview';
+        previewContainer.id = 'poster-preview';
+
+        // Initial preview render
+        const sizeConfig = document.getElementById('size-config');
+        const getter = sizeConfig && (sizeConfig as any).__getSizeConfig;
+        const cfg = getter ? getter() : { width: 1920, height: 1080, count: Math.min(24, data.entries.length) };
+        renderPosterPreview(previewContainer, currentEntries, currentUsername, cfg);
+
+        // Re-render preview on size config change
+        sizeConfig?.addEventListener('sizeconfigchange', () => {
+          const c = (sizeConfig as any).__getSizeConfig?.() || cfg;
+          renderPosterPreview(previewContainer, currentEntries, currentUsername, c);
+        });
+
+        dlBtn.addEventListener('click', async () => {
+          const root = document.getElementById('size-config');
+          const dlGetter = root && (root as any).__getSizeConfig;
+          const dlCfg = dlGetter ? dlGetter() : { width: 1920, height: 1080, count: Math.min(24, data.entries.length) };
+
+          dlBtn.disabled = true;
+          dlBtn.textContent = 'GENERATING...';
+          try {
+            await downloadPosterWall(currentEntries, currentUsername, dlCfg);
+          } catch {
+            alert('Download failed. Please try again.');
+          }
+          dlBtn.disabled = false;
+          dlBtn.textContent = 'DOWNLOAD PNG';
+        });
+
+        results.appendChild(previewContainer);
+        window.history.pushState({}, '', `/u/${encodeURIComponent(username)}`);
+      }
+    } catch {
+      status.textContent = 'CONNECTION FAILED';
+      status.className = 'status has-error';
+    } finally {
+      (form.querySelector('button') as HTMLButtonElement).disabled = false;
+    }
+  });
+</script>

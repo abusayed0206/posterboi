@@ -1,0 +1,45 @@
+---
+export interface Props {
+  maxCount: number;
+}
+
+const { maxCount } = Astro.props;
+---
+
+<div class="size-config" id="size-config" data-max-count={maxCount}>
+  <div class="sc-row">
+    <label class="sc-label" for="sc-preset">SIZE</label>
+    <select class="sc-select" id="sc-preset">
+      <option value="__custom__" selected>CUSTOM</option>
+    </select>
+  </div>
+  <div class="sc-row">
+    <label class="sc-label" for="sc-width">W</label>
+    <input class="sc-input" type="number" id="sc-width" min="64" max="8192" value="1920" />
+    <label class="sc-label sc-sep" for="sc-height">H</label>
+    <input class="sc-input" type="number" id="sc-height" min="64" max="8192" value="1080" />
+  </div>
+  <div class="sc-row">
+    <label class="sc-label" for="sc-count">POSTERS</label>
+    <select class="sc-select" id="sc-count">
+      <option value="24" selected>24</option>
+    </select>
+  </div>
+</div>
+
+<script>
+  import { initSizeConfig } from '../scripts/sizeConfig';
+
+  function boot() {
+    const root = document.getElementById('size-config');
+    if (!root) return;
+    const maxCount = parseInt(root.getAttribute('data-max-count') || '999', 10);
+    initSizeConfig(root, maxCount);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+</script>

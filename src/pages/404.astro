@@ -1,0 +1,62 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="404 · posterboi" description="Page not found." noindex={true} og={false}>
+  <main class="nf-page">
+    <div class="nf-code">404</div>
+    <p class="nf-msg">PAGE NOT FOUND</p>
+    <a class="nf-btn" href="/">BACK TO HOME</a>
+  </main>
+</Layout>
+
+<style>
+  .nf-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    padding: 2rem;
+    text-align: center;
+  }
+
+  .nf-code {
+    font-family: var(--pb-font-display);
+    font-size: 6rem;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--pb-border);
+  }
+
+  .nf-msg {
+    margin: 0;
+    font-family: var(--pb-font-mono);
+    font-size: 0.7rem;
+    color: var(--pb-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .nf-btn {
+    display: inline-block;
+    padding: 0.75rem 1.5rem;
+    font-family: var(--pb-font-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: #0a0a0a;
+    background: var(--pb-accent);
+    border: 1px solid var(--pb-accent);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    border-radius: 2px;
+    cursor: pointer;
+  }
+
+  .nf-btn:hover {
+    background: var(--pb-accent-dim);
+    border-color: var(--pb-accent-dim);
+  }
+</style>

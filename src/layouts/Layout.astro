@@ -1,23 +1,120 @@
+---
+import '../styles/global.css';
+
+export interface Props {
+  title?: string;
+  description?: string;
+  canonical?: string;
+  noindex?: boolean;
+  og?: boolean;
+}
+
+const {
+  title = 'posterboi',
+  description = 'Type a Letterboxd username. Get their poster wall.',
+  canonical,
+  noindex = false,
+  og = true,
+} = Astro.props;
+
+// All absolute URLs resolve from Astro.site (set via SITE_URL at deploy).
+const siteBase = (Astro.site ?? new URL('https://posterboi.example.com')).toString().replace(/\/+$/, '');
+const canonicalUrl = canonical
+  ? new URL(canonical, `${siteBase}/`).toString()
+  : new URL(Astro.url.pathname, `${siteBase}/`).toString();
+const ogImageUrl = `${siteBase}/og-image.png`;
+
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'posterboi',
+  url: siteBase,
+  description: 'Type a Letterboxd username. Get their poster wall.',
+});
+---
+
 <!doctype html>
 <html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
-	</head>
-	<body>
-		<slot />
-	</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/icon.png" />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#faf9f6" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={description} />
+    <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <title>{title}</title>
+    {og && (
+      <>
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="posterboi" />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={canonicalUrl} />
+        <meta property="og:image" content={ogImageUrl} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:locale" content="en_US" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={title} />
+        <meta name="twitter:description" content={description} />
+        <meta name="twitter:image" content={ogImageUrl} />
+      </>
+    )}
+    <script type="application/ld+json" set:html={jsonLd} />
+  </head>
+  <body>
+    <slot />
+  </body>
 </html>
 
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
+<style is:global>
+  :root {
+    --pb-bg: #faf9f6;
+    --pb-surface: #ffffff;
+    --pb-border: #e8e6e1;
+    --pb-accent: #00a862;
+    --pb-accent-dim: #008f53;
+    --pb-text: #1a1a1a;
+    --pb-text-muted: #7a7770;
+    --pb-text-dim: #a3a09a;
+    --pb-error: #d92d20;
+    --pb-font-display: 'Space Grotesk', system-ui, sans-serif;
+    --pb-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100%;
+    background-color: var(--pb-bg);
+    color: var(--pb-text);
+    font-family: var(--pb-font-display);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  img {
+    display: block;
+    max-width: 100%;
+  }
 </style>

@@ -1,0 +1,169 @@
+/**
+ * Configurable poster-wall canvas compositor.
+ * Edge-to-edge collage — zero gaps, zero padding, zero header/footer.
+ * Fetches poster images through the CORS proxy, composites them
+ * on a canvas, and triggers a PNG download.
+ */
+
+import { computeFillLayout } from './posterLayout';
+
+interface DownloadEntry {
+  title: string;
+  poster: string | null;
+}
+
+export interface DownloadConfig {
+  width: number;
+  height: number;
+  count: number;
+}
+
+function clamp(v: number, lo: number, hi: number) {
+  return Math.max(lo, Math.min(hi, v));
+}
+
+async function loadImage(url: string): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = `/api/proxy?src=${encodeURIComponent(url)}`;
+  });
+}
+
+function wrapText(ctx: CanvasRenderingContext2D, text: string, maxW: number): string[] {
+  const words = text.split(' ');
+  const lines: string[] = [];
+  let current = '';
+  for (const word of words) {
+    const test = current ? current + ' ' + word : word;
+    if (ctx.measureText(test).width > maxW && current) {
+      lines.push(current);
+      current = word;
+    } else {
+      current = test;
+    }
+  }
+  if (current) lines.push(current);
+  return lines.length ? lines : [''];
+}
+
+function drawPlaceholder(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, title: string, fontScale: number) {
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = '#a3a09a';
+  const fs = clamp(Math.round(10 * fontScale), 7, 18);
+  ctx.font = `500 ${fs}px "Space Grotesk", sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const lines = wrapText(ctx, title.toUpperCase(), w - 10);
+  const lineH = fs * 1.4;
+  const startY = y + h / 2 - (lines.length * lineH) / 2 + lineH / 2;
+  lines.forEach((line, i) => {
+    ctx.fillText(line, x + w / 2, startY + i * lineH);
+  });
+}
+
+export async function downloadPosterWall(
+  entries: DownloadEntry[],
+  username: string,
+  config: DownloadConfig,
+): Promise<void> {
+  const { width: cw, height: ch, count } = config;
+
+  if (count === 0) {
+    alert('No posters to download.');
+    return;
+  }
+
+  // Build exactly count tiles: real entries first, then empty placeholders
+  const tiles: { poster: string | null; title: string }[] = [];
+  for (let i = 0; i < count; i++) {
+    const entry = entries[i];
+    if (entry) {
+      tiles.push({ poster: entry.poster, title: entry.title });
+    } else {
+      tiles.push({ poster: null, title: '' });
+    }
+  }
+
+  // Edge-to-edge: cells fill entire canvas, no gaps/padding
+  const { cols, rows } = computeFillLayout(cw, ch, count);
+  const pw = cw / cols;
+  const ph = ch / rows;
+
+  // Create canvas
+  const canvas = document.createElement('canvas');
+  canvas.width = cw;
+  canvas.height = ch;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    alert('Could not create download canvas.');
+    return;
+  }
+
+  // Load images (only entries that have posters)
+  const entriesWithPosters = tiles
+    .map((t, i) => ({ tile: t, idx: i }))
+    .filter((e) => e.tile.poster);
+  const imageMap = new Map<number, HTMLImageElement>();
+  const loadPromises = entriesWithPosters.map(async (e) => {
+    const img = await loadImage(e.tile.poster!);
+    if (img) imageMap.set(e.idx, img);
+  });
+  await Promise.all(loadPromises);
+
+  // Draw grid — edge-to-edge
+  for (let i = 0; i < count; i++) {
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+    const x = col * pw;
+    const y = row * ph;
+    const img = imageMap.get(i);
+
+    if (img) {
+      const imgRatio = img.naturalWidth / img.naturalHeight;
+      const tileRatio = pw / ph;
+      let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
+      if (imgRatio > tileRatio) {
+        sw = sh * tileRatio;
+        sx = (img.naturalWidth - sw) / 2;
+      } else {
+        sh = sw / tileRatio;
+        sy = (img.naturalHeight - sh) / 2;
+      }
+      ctx.drawImage(img, sx, sy, sw, sh, x, y, pw, ph);
+    } else {
+      drawPlaceholder(ctx, x, y, pw, ph, tiles[i].title || '', cw / 1920);
+    }
+  }
+
+  // Subtle branding watermark — bottom-right, small, semi-transparent
+  const scale = cw / 1920;
+  const brandFs = clamp(Math.round(14 * scale), 8, 22);
+  ctx.save();
+  ctx.font = `700 ${brandFs}px "Space Grotesk", sans-serif`;
+  ctx.fillStyle = '#00a862';
+  ctx.globalAlpha = 0.55;
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'bottom';
+  ctx.fillText('posterboi', cw - Math.round(12 * scale), ch - Math.round(8 * scale));
+  ctx.restore();
+
+  // Export
+  canvas.toBlob((blob) => {
+    if (!blob) {
+      alert('Failed to generate image.');
+      return;
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `posterboi-${username}-${cw}x${ch}.png`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, 'image/png');
+}
