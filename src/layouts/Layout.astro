@@ -17,6 +17,17 @@ const {
   og = true,
 } = Astro.props;
 
+// Register the service worker only in production builds (not dev).
+const isProd = import.meta.env.PROD;
+
+const swRegisterScript = `
+  if ('serviceWorker' in navigator && ${isProd}) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    });
+  }
+`;
+
 // All absolute URLs resolve from Astro.site (set via SITE_URL at deploy).
 const siteBase = (Astro.site ?? new URL('https://posterboi.example.com')).toString().replace(/\/+$/, '');
 const canonicalUrl = canonical
@@ -41,6 +52,7 @@ const jsonLd = JSON.stringify({
     <link rel="icon" type="image/png" sizes="512x512" href="/icon.png" />
     <link rel="icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#faf9f6" />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
@@ -71,6 +83,7 @@ const jsonLd = JSON.stringify({
   </head>
   <body>
     <slot />
+    <script is:inline set:html={swRegisterScript} />
   </body>
 </html>
 

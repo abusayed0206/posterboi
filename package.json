@@ -22,6 +22,7 @@
 		"cheerio": "^1.2.0"
 	},
 	"devDependencies": {
+		"@vite-pwa/astro": "^1.2.0",
 		"sharp": "^0.35.3",
 		"wrangler": "^4.119.0"
 	}
