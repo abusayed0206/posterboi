@@ -1,11 +1,11 @@
 /**
  * Configurable poster-wall canvas compositor.
- * Edge-to-edge collage — zero gaps, zero padding, zero header/footer.
+ * Natural-size edge-fill: posters at true aspect ratio, edge strips with duplicates.
  * Fetches poster images through the CORS proxy, composites them
  * on a canvas, and triggers a PNG download.
  */
 
-import { computeFillLayout } from './posterLayout';
+import { computeEdgeFillLayout, rowsForCount } from './posterLayout';
 
 interface DownloadEntry {
   title: string;
@@ -77,9 +77,19 @@ export async function downloadPosterWall(
     return;
   }
 
-  // Build exactly count tiles: real entries first, then empty placeholders
+  // Resolve rows for this count
+  const rows = rowsForCount(cw, ch, count);
+  if (rows === null) {
+    alert('Invalid count for this size.');
+    return;
+  }
+
+  const layout = computeEdgeFillLayout(cw, ch, rows);
+  const { posterH, posterW, maxCols, coreOffsetX, stripW, edgeCol } = layout;
+
+  // Build exactly coreCount tiles: real entries first, then empty placeholders
   const tiles: { poster: string | null; title: string }[] = [];
-  for (let i = 0; i < count; i++) {
+  for (let i = 0; i < layout.coreCount; i++) {
     const entry = entries[i];
     if (entry) {
       tiles.push({ poster: entry.poster, title: entry.title });
@@ -87,11 +97,6 @@ export async function downloadPosterWall(
       tiles.push({ poster: null, title: '' });
     }
   }
-
-  // Edge-to-edge: cells fill entire canvas, no gaps/padding
-  const { cols, rows } = computeFillLayout(cw, ch, count);
-  const pw = cw / cols;
-  const ph = ch / rows;
 
   // Create canvas
   const canvas = document.createElement('canvas');
@@ -114,29 +119,64 @@ export async function downloadPosterWall(
   });
   await Promise.all(loadPromises);
 
-  // Draw grid — edge-to-edge
-  for (let i = 0; i < count; i++) {
-    const col = i % cols;
-    const row = Math.floor(i / cols);
-    const x = col * pw;
-    const y = row * ph;
-    const img = imageMap.get(i);
+  // Draw core grid — natural size, no crop, no stretch
+  for (let row = 0; row < layout.rows; row++) {
+    for (let col = 0; col < maxCols; col++) {
+      const idx = row * maxCols + col;
+      if (idx >= tiles.length) break;
+      const x = coreOffsetX + col * posterW;
+      const y = row * posterH;
+      const img = imageMap.get(idx);
 
-    if (img) {
-      const imgRatio = img.naturalWidth / img.naturalHeight;
-      const tileRatio = pw / ph;
-      let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
-      if (imgRatio > tileRatio) {
-        sw = sh * tileRatio;
-        sx = (img.naturalWidth - sw) / 2;
+      if (img) {
+        ctx.drawImage(img, x, y, posterW, posterH);
       } else {
-        sh = sw / tileRatio;
-        sy = (img.naturalHeight - sh) / 2;
+        drawPlaceholder(ctx, x, y, posterW, posterH, tiles[idx].title || '', cw / 1920);
       }
-      ctx.drawImage(img, sx, sy, sw, sh, x, y, pw, ph);
-    } else {
-      drawPlaceholder(ctx, x, y, pw, ph, tiles[i].title || '', cw / 1920);
     }
+  }
+
+  // Edge fill: duplicate the middle column on both sides (clipped to strip)
+  if (stripW > 0) {
+    // Left strip
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, stripW, ch);
+    ctx.clip();
+    for (let row = 0; row < layout.rows; row++) {
+      const idx = row * maxCols + edgeCol;
+      if (idx >= tiles.length) break;
+      const x = 0; // flush against canvas edge
+      const y = row * posterH;
+      const img = imageMap.get(idx);
+
+      if (img) {
+        ctx.drawImage(img, x, y, posterW, posterH);
+      } else {
+        drawPlaceholder(ctx, x, y, posterW, posterH, tiles[idx].title || '', cw / 1920);
+      }
+    }
+    ctx.restore();
+
+    // Right strip
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(cw - stripW, 0, stripW, ch);
+    ctx.clip();
+    for (let row = 0; row < layout.rows; row++) {
+      const idx = row * maxCols + edgeCol;
+      if (idx >= tiles.length) break;
+      const x = cw - posterW; // flush against canvas edge
+      const y = row * posterH;
+      const img = imageMap.get(idx);
+
+      if (img) {
+        ctx.drawImage(img, x, y, posterW, posterH);
+      } else {
+        drawPlaceholder(ctx, x, y, posterW, posterH, tiles[idx].title || '', cw / 1920);
+      }
+    }
+    ctx.restore();
   }
 
   // Subtle branding watermark — bottom-right, small, semi-transparent

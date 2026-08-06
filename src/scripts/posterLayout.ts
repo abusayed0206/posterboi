@@ -1,89 +1,89 @@
 /**
- * Shared layout math for edge-to-edge poster collage.
- * Zero gaps, zero padding, zero header/footer bands.
- * Every offered count tiles the canvas exactly.
+ * Shared layout math for natural-size edge-fill poster collage.
+ * Individual posters keep their true aspect ratio R = 230/345.
+ * Edge strips filled by duplicating the middle column (clipped to strip width).
  */
 
 export const POSTER_RATIO = 230 / 345; // ≈ 0.6667
 
-export interface PosterLayout {
-  cols: number;
+export interface EdgeFillOption {
   rows: number;
+  maxCols: number;
+  count: number;
+}
+
+export interface PosterLayout {
+  rows: number;
+  maxCols: number;
+  coreCount: number;
+  posterH: number;
+  posterW: number;
+  coreGridW: number;
+  coreOffsetX: number;
+  stripW: number;
+  edgeCol: number;
 }
 
 /**
- * Compute the cell aspect ratio for a given grid on a canvas.
- * cellAspect = (width/cols) / (height/rows) = (width * rows) / (height * cols)
+ * Returns every valid edge-fill option (rows × maxCols ≤ availableCount),
+ * sorted ascending by count. Rows capped at 12; stops when count exceeds availableCount.
  */
-function cellAspect(width: number, height: number, cols: number, rows: number): number {
-  return (width * rows) / (height * cols);
-}
-
-/**
- * For a given count, find the best full-grid divisor pair (cols × rows == count)
- * where cols ∈ [2..12], rows ∈ [1..12]. "Best" = closest to the balanced target
- * cols ≈ sqrt(count * width / (R * height)). Returns { cols, rows }.
- */
-function bestDivisorPair(count: number, width: number, height: number): PosterLayout {
-  const R = POSTER_RATIO;
-  const targetCols = Math.sqrt(count * width / (R * height));
-  const maxCols = Math.min(12, count);
-  let bestCols = 2;
-  let bestDist = Infinity;
-  for (let cols = 2; cols <= maxCols; cols++) {
-    if (count % cols !== 0) continue;
-    const rows = count / cols;
-    if (rows < 1 || rows > 12) continue;
-    const dist = Math.abs(cols - targetCols);
-    if (dist < bestDist) {
-      bestDist = dist;
-      bestCols = cols;
-    }
-  }
-  return { cols: bestCols, rows: count / bestCols };
-}
-
-/**
- * Returns every count ≤ availableCount whose best full grid has
- * |cellAspect - R| / R ≤ tolerance (default 25%), sorted ascending.
- */
-export function getFillGridCounts(
+export function getEdgeFillOptions(
   width: number,
   height: number,
   availableCount: number,
-  tolerance = 0.25,
-): number[] {
-  const R = POSTER_RATIO;
-  const counts = new Set<number>();
-
-  for (let cols = 2; cols <= 12; cols++) {
-    for (let rows = 1; rows <= 12; rows++) {
-      const n = cols * rows;
-      if (n > availableCount) continue;
-      const ca = cellAspect(width, height, cols, rows);
-      const mismatch = Math.abs(ca - R) / R;
-      if (mismatch <= tolerance) {
-        counts.add(n);
-      }
-    }
+): EdgeFillOption[] {
+  const options: EdgeFillOption[] = [];
+  for (let rows = 1; rows <= 12; rows++) {
+    const posterH = height / rows;
+    const posterW = posterH * POSTER_RATIO;
+    const maxCols = Math.max(1, Math.floor(width / posterW));
+    const count = rows * maxCols;
+    if (count > availableCount) break;
+    options.push({ rows, maxCols, count });
   }
-
-  return Array.from(counts).sort((a, b) => a - b);
+  return options;
 }
 
 /**
- * Largest fill count ≤ availableCount.
+ * Compute the full edge-fill geometry for a given row count.
  */
-export function computeMaxFillPosters(width: number, height: number, availableCount: number): number {
-  const fillCounts = getFillGridCounts(width, height, availableCount);
-  return fillCounts.length > 0 ? fillCounts[fillCounts.length - 1] : 0;
+export function computeEdgeFillLayout(
+  width: number,
+  height: number,
+  rows: number,
+): PosterLayout {
+  const posterH = height / rows;
+  const posterW = posterH * POSTER_RATIO;
+  const maxCols = Math.max(1, Math.floor(width / posterW));
+  const coreCount = rows * maxCols;
+  const coreGridW = maxCols * posterW;
+  const coreOffsetX = (width - coreGridW) / 2;
+  const stripW = coreOffsetX;
+  const edgeCol = Math.floor((maxCols - 1) / 2);
+  return { rows, maxCols, coreCount, posterH, posterW, coreGridW, coreOffsetX, stripW, edgeCol };
 }
 
 /**
- * Compute the best fill layout for a count (balanced divisor, cols×rows == count).
- * Used by both preview and download.
+ * Look up the rows for a given core count. Returns null if count is not offered.
  */
-export function computeFillLayout(width: number, height: number, count: number): PosterLayout {
-  if (count <= 0) return { cols: 1, rows: 1 };
-  return bestDivisorPair(count, width, height);
+export function rowsForCount(
+  width: number,
+  height: number,
+  count: number,
+): number | null {
+  const options = getEdgeFillOptions(width, height, count);
+  for (const opt of options) {
+    if (opt.count === count) return opt.rows;
+  }
+  // Fallback: find closest offered count ≤ requested count
+  let bestRows: number | null = null;
+  for (let rows = 1; rows <= 12; rows++) {
+    const posterH = height / rows;
+    const posterW = posterH * POSTER_RATIO;
+    const maxCols = Math.max(1, Math.floor(width / posterW));
+    const optCount = rows * maxCols;
+    if (optCount <= count) bestRows = rows;
+  }
+  return bestRows;
 }

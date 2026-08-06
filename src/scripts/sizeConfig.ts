@@ -1,5 +1,5 @@
 import { getPresetGroups, CUSTOM_ID, DEFAULT_WIDTH, DEFAULT_HEIGHT, DEFAULT_POSTERS } from './posterSizes';
-import { getFillGridCounts, computeMaxFillPosters } from './posterLayout';
+import { getEdgeFillOptions, rowsForCount } from './posterLayout';
 
 const ROUND_STEPS = [6, 12, 18, 24, 36, 48, 72, 100, 150, 200];
 
@@ -9,22 +9,23 @@ export function initSizeConfig(root: HTMLElement, availableCount: number): void 
   const hInput = root.querySelector('#sc-height') as HTMLInputElement;
   const countSel = root.querySelector('#sc-count') as HTMLSelectElement;
 
-  // Rebuild the count dropdown: fill counts only.
-  // Prefer curated round steps that appear in the fill set,
-  // plus ALL (largest fill count <= availableCount).
+  // Rebuild the count dropdown from edge-fill options.
+  // Prefer curated round steps that appear in the option set,
+  // plus ALL (largest option count <= availableCount).
   function rebuildCountOptions() {
     const w = Math.max(64, parseInt(wInput.value, 10) || DEFAULT_WIDTH);
     const h = Math.max(64, parseInt(hInput.value, 10) || DEFAULT_HEIGHT);
-    const fillCounts = getFillGridCounts(w, h, availableCount);
-    const maxForSize = Math.min(computeMaxFillPosters(w, h, availableCount), availableCount);
+    const edgeOptions = getEdgeFillOptions(w, h, availableCount);
+    const counts = edgeOptions.map((o) => o.count);
+    const maxForSize = counts.length > 0 ? counts[counts.length - 1] : 0;
 
     countSel.innerHTML = '';
 
-    // Round steps that are in the fill set
-    const fillSet = new Set(fillCounts);
+    // Round steps that are in the option set
+    const countSet = new Set(counts);
     for (const n of ROUND_STEPS) {
       if (n > maxForSize) break;
-      if (fillSet.has(n)) {
+      if (countSet.has(n)) {
         const opt = document.createElement('option');
         opt.value = String(n);
         opt.textContent = String(n);
@@ -32,7 +33,7 @@ export function initSizeConfig(root: HTMLElement, availableCount: number): void 
       }
     }
 
-    // ALL option — the largest fill count
+    // ALL option — the largest option count
     if (maxForSize > 0) {
       const allOpt = document.createElement('option');
       allOpt.value = String(maxForSize);
@@ -40,8 +41,8 @@ export function initSizeConfig(root: HTMLElement, availableCount: number): void 
       countSel.appendChild(allOpt);
     }
 
-    // Default selection: largest fill count ≤ DEFAULT_POSTERS, or the largest fill count
-    const defaultCandidate = fillCounts.filter(n => n <= DEFAULT_POSTERS);
+    // Default selection: largest option ≤ DEFAULT_POSTERS, or the largest option
+    const defaultCandidate = counts.filter((n) => n <= DEFAULT_POSTERS);
     const initial = defaultCandidate.length > 0
       ? defaultCandidate[defaultCandidate.length - 1]
       : maxForSize;
