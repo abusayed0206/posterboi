@@ -82,8 +82,19 @@ const jsonLd = JSON.stringify({
     <script type="application/ld+json" set:html={jsonLd} />
   </head>
   <body>
+    <div class="wco-drag-region" id="wco-drag-region"></div>
     <slot />
     <script is:inline set:html={swRegisterScript} />
+    <script is:inline>
+      if ('windowControlsOverlay' in navigator) {
+        const wcoHandler = () => {
+          document.documentElement.dataset.titlebar =
+            navigator.windowControlsOverlay.visible ? 'visible' : 'hidden';
+        };
+        navigator.windowControlsOverlay.addEventListener('geometrychange', wcoHandler);
+        wcoHandler();
+      }
+    </script>
   </body>
 </html>
 
@@ -129,5 +140,23 @@ const jsonLd = JSON.stringify({
   img {
     display: block;
     max-width: 100%;
+  }
+
+  /* ── Window Controls Overlay (WCO) ──
+     env() fallbacks ensure zero visual change in normal browsers. */
+
+  .wco-drag-region {
+    -webkit-app-region: drag;
+    app-region: drag;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: env(titlebar-area-height, 0px);
+    z-index: 9999;
+  }
+
+  body {
+    padding-top: env(titlebar-area-height, 0px);
   }
 </style>
