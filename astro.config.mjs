@@ -64,7 +64,7 @@ export default defineConfig({
           },
         ],
       },
-      includeAssets: ['icon.png', 'favicon.ico', 'apple-touch-icon.png', 'icons/*'],
+      includeAssets: ['icon.png', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'icons/*'],
     }),
   ],
 });
