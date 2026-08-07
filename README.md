@@ -1,46 +1,117 @@
-# Astro Starter Kit: Basics
+# posterboi
+
+Type a Letterboxd username. Get their poster wall — edge to edge, ready to download and share.
+
+[![Live](https://img.shields.io/badge/Live-lb.sayed.app-brightgreen)](https://lb.sayed.app)
+[![Microsoft Store](https://img.shields.io/badge/Microsoft%20Store-9MTV7MQJWP37-blue)](https://apps.microsoft.com/detail/9MTV7MQJWP37)
+
+---
+
+## 📥 Get it
+
+| Platform            | Link                                                                                                                                                                                                  |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Web**             | [https://lb.sayed.app](https://lb.sayed.app)                                                                                                                                                          |
+| **Microsoft Store** | <a href="https://apps.microsoft.com/detail/9MTV7MQJWP37" target="_blank"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200" alt="Download posterboi from Microsoft Store"/></a> |
+
+---
+
+## What is posterboi?
+
+posterboi turns any Letterboxd profile into a stunning, **edge-to-edge poster wall** you can download as a high-quality PNG — in the exact size your social platform needs.
+
+It runs instantly in the browser with no account required, and is also installable as a native Windows app from the Microsoft Store.
+
+## How it works
+
+1. **Type a Letterboxd username** in the search box.
+2. posterboi pulls their recently watched films from Letterboxd.
+3. You get a **perfectly fitted poster wall** — edge-to-edge, nothing cropped, nothing stretched (smart edge-fill duplicates the middle column into any leftover side strips).
+4. **Choose your format** from a gallery of social size presets, then **download as PNG**.
+
+## Screenshots
+
+| Poster                             | Poster wall                               |
+| ---------------------------------- | ----------------------------------------- |
+| ![Home](ss/firefox_guzr53FHRi.png) | ![Poster wall](ss/firefox_he3W6uwzg0.png) |
+
+## Download sizes
+
+| Platform    | Sizes                                          |
+| ----------- | ---------------------------------------------- |
+| Facebook    | Square, Portrait, Landscape/Link, Story, Cover |
+| Instagram   | Square, Portrait, Landscape, Story/Reels       |
+| X (Twitter) | Square, Landscape, Header                      |
+| Bluesky     | Square, Portrait, Landscape, Banner            |
+| Mastodon    | Landscape, Square, Portrait, Header            |
+| LinkedIn    | Square, Landscape, Profile Banner              |
+| Pinterest   | Pin                                            |
+| YouTube     | Thumbnail, Banner                              |
+| Discord     | Server Banner, Avatar                          |
+
+## Features
+
+- **Edge-to-edge poster walls** — no cropping, no stretching; smart edge-fill for any aspect ratio.
+- **One-click PNG download** in the exact dimensions you need.
+- **9 platforms, 30+ presets** — Facebook → Discord.
+- **No account required** — just a Letterboxd username.
+- **Light, minimal design** — clean and distraction-free.
+- **Installable Windows app** — native feel via the Microsoft Store.
+
+---
+
+## 🛠 Development
 
 ```sh
-npm create astro@latest -- --template basics
+npm install        # install dependencies
+npm run dev        # start dev server at localhost:4321
+npm run build      # build production site to ./dist/
+npm run deploy     # build + deploy to Cloudflare Workers
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Key scripts:
 
-## 🚀 Project Structure
+- `prebuild` — regenerates OG image, PWA screenshots, and `robots.txt` (icons and favicons are committed as static assets).
+- `node scripts/generate-favicons.mjs` — regenerate `favicon.ico`/`favicon.svg` from `public/icon.png` when the logo changes.
 
-Inside of your Astro project, you'll see the following folders and files:
+### Project structure
 
-```text
+```
 /
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
+├── appstore-images/        # MS Store packaging assets (tiles, logos, icons)
+├── public/                 # static assets (icon, favicons, og-image, PWA icons/screenshots)
+├── scripts/                # asset generators
+├── src/
+│   ├── layouts/            # Layout.astro (SEO, PWA, WCO)
+│   ├── lib/                # Letterboxd fetching + parsing
+│   ├── pages/              # index + API routes (diary, proxy)
+│   └── scripts/            # poster layout engine, preview, download
+└── astro.config.mjs        # Astro + Cloudflare + PWA (manifest, workbox)
 ```
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+### Stack
 
-## 🧞 Commands
+- **Framework:** Astro 7 (SSR, server output)
+- **Hosting:** Cloudflare Workers
+- **PWA:** `@vite-pwa/astro` — installable, Windows Store–ready manifest
+- **Poster wall:** custom layout engine with edge-fill
 
-All commands are run from the root of the project, from a terminal:
+---
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+## 📦 Microsoft Store
 
-## 👀 Want to learn more?
+- **Store ID:** `9MTV7MQJWP37`
+- **URL:** https://apps.microsoft.com/detail/9MTV7MQJWP37
+- **Package:** `abusayed.dev.posterboi` · PFN `abusayed.dev.posterboi_a7ccwk4vg4vf2`
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+---
+
+## 🔒 Privacy
+
+posterboi does not collect, store, or share any personal data. It only fetches publicly available Letterboxd data for the username you enter. See the full [Privacy Policy](./PRIVACY.md).
+
+---
+
+## License
+
+© abusayed.dev · [https://lb.sayed.app](https://lb.sayed.app)
