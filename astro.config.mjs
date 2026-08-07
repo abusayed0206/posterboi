@@ -27,6 +27,10 @@ export default defineConfig({
         orientation: 'any',
         categories: ['entertainment', 'utilities'],
         prefer_related_applications: false,
+        dir: 'ltr',
+        related_applications: [
+          { platform: 'windows', id: '9MTV7MQJWP37' },
+        ],
         background_color: '#faf9f6',
         theme_color: '#faf9f6',
         lang: 'en',
