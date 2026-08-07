@@ -16,12 +16,17 @@ export default defineConfig({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
       manifest: {
+        id: '/',
         name: 'posterboi',
         short_name: 'Posterboi',
         description: 'Type a Letterboxd username. Get their poster wall.',
         start_url: '/',
         scope: '/',
         display: 'standalone',
+        display_override: ['standalone', 'minimal-ui'],
+        orientation: 'any',
+        categories: ['entertainment', 'utilities'],
+        prefer_related_applications: false,
         background_color: '#faf9f6',
         theme_color: '#faf9f6',
         lang: 'en',
@@ -29,6 +34,10 @@ export default defineConfig({
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
           { src: '/icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+        screenshots: [
+          { src: '/screenshots/screenshot-wide.png', sizes: '1280x800', type: 'image/png', form_factor: 'wide' },
+          { src: '/screenshots/screenshot-narrow.png', sizes: '750x1334', type: 'image/png', form_factor: 'narrow' },
         ],
       },
       workbox: {
