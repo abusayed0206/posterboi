@@ -6,6 +6,25 @@
 
 export const POSTER_RATIO = 230 / 345; // ≈ 0.6667
 
+// Letterboxd's poster CDN live-resizes on request, but (empirically confirmed):
+// - it rejects any crop whose w:h isn't an *exact* 230:345, no rounding slack — so h
+//   must be a multiple of 3 (w = h*2/3 is only ever an integer when it is);
+// - the max resolution it'll serve varies per poster (presumably tied to that film's
+//   actual source art), so there's no single safe ceiling — callers must be ready for
+//   a sized request to fail and fall back to the default crop (see proxy.ts / posterPreview.ts).
+const MIN_POSTER_SOURCE_H = 345; // previous hardcoded "large" crop — floor so nothing regresses
+
+/**
+ * Rewrites a Letterboxd poster URL's embedded crop size to fetch a source
+ * image no smaller than targetH, at an exact 230:345 ratio (the CDN rejects
+ * anything else). Not guaranteed to succeed — see note above.
+ */
+export function sizedPosterUrl(url: string, targetH: number): string {
+  const h = Math.max(MIN_POSTER_SOURCE_H, Math.round(Math.round(targetH) / 3) * 3);
+  const w = (h / 3) * 2;
+  return url.replace(/-0-\d+-0-\d+-crop/, `-0-${w}-0-${h}-crop`);
+}
+
 export interface EdgeFillOption {
   rows: number;
   maxCols: number;

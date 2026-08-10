@@ -1,4 +1,5 @@
 import { fetchDiary, fetchDiaryFromTestData } from '../../lib/letterboxd';
+import { sizedPosterUrl } from '../../scripts/posterLayout';
 
 export const prerender = false;
 
@@ -23,7 +24,12 @@ export async function GET({ url }: { url: URL }): Promise<Response> {
     return jsonResponse({ error: 'Missing username' }, 400);
   }
 
-  const cacheKey = `${CACHE_PREFIX}?username=${username}`;
+  // Optional target poster height (px) — resizes every entry's poster URL to this
+  // source resolution instead of the default "large" (345px) crop.
+  const h = parseInt(url.searchParams.get('h') ?? '', 10);
+  const targetH = Number.isFinite(h) && h > 0 ? h : null;
+
+  const cacheKey = `${CACHE_PREFIX}?username=${username}${targetH ? `&h=${targetH}` : ''}`;
   const cache = getCache();
 
   try {
@@ -36,15 +42,18 @@ export async function GET({ url }: { url: URL }): Promise<Response> {
     }
 
     const useTest = url.searchParams.has('test');
-    const { entries, error } = useTest
+    const { entries: rawEntries, error } = useTest
       ? fetchDiaryFromTestData()
       : await fetchDiary(username);
 
     // Do not cache error responses.
     if (error) {
-      const status = error.startsWith('404.') ? 404 : 500;
-      return jsonResponse({ username, entries, error }, status);
+      return jsonResponse({ username, entries: rawEntries, error }, error.startsWith('404.') ? 404 : 500);
     }
+
+    const entries = targetH
+      ? rawEntries.map((e) => (e.poster ? { ...e, poster: sizedPosterUrl(e.poster, targetH) } : e))
+      : rawEntries;
 
     const response = jsonResponse({ username, entries, error: null }, 200);
     response.headers.set('Cache-Control', `public, max-age=${CACHE_MAX_AGE}`);
