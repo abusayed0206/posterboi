@@ -3,7 +3,7 @@
  * Natural-size edge-fill: posters at true aspect ratio, edge strips with duplicates.
  */
 
-import { computeEdgeFillLayout, rowsForCount } from './posterLayout';
+import { computeEdgeFillLayout, rowsForCount, sizedPosterUrl } from './posterLayout';
 
 export interface PreviewEntry {
   title: string;
@@ -43,6 +43,8 @@ export function renderPosterPreview(
   const sPosterH = layout.posterH * scale;
   const sPosterW = layout.posterW * scale;
   const sCoreOffsetX = layout.coreOffsetX * scale;
+  // Fetch at the display's actual pixel density so HiDPI screens stay crisp.
+  const posterFetchH = sPosterH * (window.devicePixelRatio || 1);
 
   // Build exactly coreCount tiles: real entries first, then empty placeholders
   const tiles: { poster: string | null; title: string }[] = [];
@@ -93,7 +95,13 @@ export function renderPosterPreview(
 
       if (tile.poster) {
         const img = document.createElement('img');
-        img.src = tile.poster;
+        img.src = sizedPosterUrl(tile.poster, posterFetchH);
+        // This poster's source art may not support the requested resolution — fall
+        // back to the default crop rather than showing a broken image.
+        img.onerror = () => {
+          img.onerror = null;
+          img.src = tile.poster!;
+        };
         img.alt = tile.title;
         img.loading = 'lazy';
         img.style.width = '100%';
@@ -128,7 +136,13 @@ export function renderPosterPreview(
 
       if (tile.poster) {
         const img = document.createElement('img');
-        img.src = tile.poster;
+        img.src = sizedPosterUrl(tile.poster, posterFetchH);
+        // This poster's source art may not support the requested resolution — fall
+        // back to the default crop rather than showing a broken image.
+        img.onerror = () => {
+          img.onerror = null;
+          img.src = tile.poster!;
+        };
         img.alt = tile.title;
         img.loading = 'lazy';
         img.style.width = '100%';
@@ -165,7 +179,13 @@ export function renderPosterPreview(
 
       if (tile.poster) {
         const img = document.createElement('img');
-        img.src = tile.poster;
+        img.src = sizedPosterUrl(tile.poster, posterFetchH);
+        // This poster's source art may not support the requested resolution — fall
+        // back to the default crop rather than showing a broken image.
+        img.onerror = () => {
+          img.onerror = null;
+          img.src = tile.poster!;
+        };
         img.alt = tile.title;
         img.loading = 'lazy';
         img.style.width = '100%';

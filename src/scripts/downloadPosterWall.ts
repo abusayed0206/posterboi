@@ -22,13 +22,13 @@ function clamp(v: number, lo: number, hi: number) {
   return Math.max(lo, Math.min(hi, v));
 }
 
-async function loadImage(url: string): Promise<HTMLImageElement | null> {
+async function loadImage(url: string, targetH: number): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => resolve(img);
     img.onerror = () => resolve(null);
-    img.src = `/api/proxy?src=${encodeURIComponent(url)}`;
+    img.src = `/api/proxy?src=${encodeURIComponent(url)}&h=${Math.round(targetH)}`;
   });
 }
 
@@ -114,7 +114,7 @@ export async function downloadPosterWall(
     .filter((e) => e.tile.poster);
   const imageMap = new Map<number, HTMLImageElement>();
   const loadPromises = entriesWithPosters.map(async (e) => {
-    const img = await loadImage(e.tile.poster!);
+    const img = await loadImage(e.tile.poster!, posterH);
     if (img) imageMap.set(e.idx, img);
   });
   await Promise.all(loadPromises);

@@ -1,3 +1,5 @@
+import { sizedPosterUrl } from '../../scripts/posterLayout';
+
 export const prerender = false;
 
 const ALLOWED_HOST_SUFFIX = 'ltrbxd.com';
@@ -23,13 +25,29 @@ export async function GET({ url }: { url: URL }): Promise<Response> {
     return jsonResponse({ error: 'Forbidden' }, 403);
   }
 
-  // Only allow HTTPS URLs on the Letterboxd image CDN (or subdomains of it).
-  if (targetUrl.protocol !== 'https:' || !targetUrl.hostname.endsWith(ALLOWED_HOST_SUFFIX)) {
+  // Only allow HTTPS URLs on the Letterboxd image CDN itself (or a real subdomain of it) —
+  // a bare endsWith() would also match a lookalike host like "evilltrbxd.com".
+  const isAllowedHost =
+    targetUrl.hostname === ALLOWED_HOST_SUFFIX || targetUrl.hostname.endsWith(`.${ALLOWED_HOST_SUFFIX}`);
+  if (targetUrl.protocol !== 'https:' || !isAllowedHost) {
     return jsonResponse({ error: 'Forbidden' }, 403);
   }
 
+  // Optional target height (px) — re-requests the poster at that source resolution
+  // instead of whatever crop size was baked into the given URL.
+  const h = parseInt(url.searchParams.get('h') ?? '', 10);
+  const wantsResize = Number.isFinite(h) && h > 0;
+  const fetchUrl = wantsResize ? sizedPosterUrl(targetUrl.toString(), h) : targetUrl.toString();
+
   try {
-    const upstream = await fetch(targetUrl.toString());
+    let upstream = await fetch(fetchUrl);
+
+    // The CDN's max servable resolution varies per poster (presumably tied to that
+    // film's source art) — a size that's fine for one poster can 403 on another.
+    // Fall back to the original (unresized) crop rather than losing the image.
+    if (!upstream.ok && wantsResize) {
+      upstream = await fetch(targetUrl.toString());
+    }
 
     if (!upstream.ok) {
       return jsonResponse({ error: `Upstream error: ${upstream.status} ${upstream.statusText}` }, upstream.status);
