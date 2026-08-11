@@ -91,15 +91,15 @@ The image bytes (`image/jpeg`), with:
 
 ## Poster sizing (`h`)
 
-Letterboxd's poster CDN live-resizes on request rather than serving a fixed set of sizes, but it enforces rules that aren't documented anywhere by Letterboxd — confirmed here by direct testing against the CDN:
+Letterboxd's poster CDN does **not** live-resize to arbitrary dimensions, despite appearing to at first. It enforces rules that aren't documented anywhere by Letterboxd — confirmed here by direct testing against the CDN across 10+ posters (deliberately including worst cases: unreleased 2026 promo art, old TV specials, obscure titles):
 
-- The requested crop must keep the poster's native **2:3 ratio exactly** (`width = height × 2/3`) — not merely close. Even a half-pixel rounding mismatch is rejected, so `h` is always snapped to the nearest multiple of 3 before a width is derived (the only values for which an integer width satisfies the ratio exactly). That's also why both endpoints only take a single `h` — width is always derived, never taken as separate input.
-- **The max resolution it'll serve isn't a fixed number — it varies per poster**, presumably tied to that film's actual source art. A size that works fine for one poster's high-res art can 403 for another that only has a low-res scan on file. There's no way to know a given poster's ceiling in advance.
+- The requested crop must keep the poster's native **2:3 ratio exactly** — not merely close. Even a half-pixel rounding mismatch is rejected outright.
+- Even at an exact ratio, **only a small fixed set of heights is honored**: `345, 450, 690, 750, 900, 1500, 1800, 3000`. Every one of these passed on every poster tested. Everything tried in between (`400, 500, 600, 800, 1000, 1200, 2000, 2400, 2700`, ...) failed on most or all of them — it isn't a resolution ceiling that varies smoothly per poster, it's a hard allowlist.
 
-Both endpoints floor any `h` you send at `345` (the previous fixed size, so nothing regresses below today's quality). There's no ceiling clamp, because there's no single correct ceiling to clamp to — instead:
+Both endpoints snap any `h` you send to the **smallest allowed height that's still ≥ your value** (so you always get at least what you asked for, never less) — e.g. `h=800` → `900`. Below `345` or above `3000` clamps to the nearest end. Because both endpoints only ever request an allowlisted size, requests should succeed essentially always — the docs below describe the safety net for the rare/unknown exception, not the common case.
 
-- **`/api/proxy`** retries at the original (unresized) crop if the sized request fails, server-side, transparently. Callers always get *an* image back if the poster exists at all; they just don't control whether it arrives at the requested resolution.
-- **`/api/diary.json`** can't retry per-poster server-side without N extra upstream requests per call, so it just returns the requested (possibly-too-large) URL as-is. A client using these URLs directly (e.g. a native app, or the web preview's `<img>` tags) should have an `onerror`/failure fallback to the default crop — see `posterPreview.ts`'s `img.onerror` handler for the pattern.
+- **`/api/proxy`** additionally retries at the original (unresized) crop if the (already-allowlisted) sized request still somehow fails, server-side, transparently.
+- **`/api/diary.json`** returns the snapped URL as-is (no server-side retry, to avoid N extra upstream requests per call). A client using these URLs directly (e.g. a native app, or the web preview's `<img>` tags) should still have an `onerror`/failure fallback to the default crop as defense-in-depth — see `posterPreview.ts`'s `img.onerror` handler for the pattern — but it should rarely if ever fire now.
 
 **Guidance for callers:** request `h` equal to the actual pixel height you're going to draw the poster at. For a poster-wall grid, that's the per-tile height in your target canvas — a 4K wallpaper with few rows needs a much bigger `h` per poster than a small social-media thumbnail grid. Requesting more than you'll draw just wastes bandwidth; requesting less than you'll draw upscales and looks soft.
 
