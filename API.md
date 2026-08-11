@@ -158,10 +158,22 @@ https://wsrv.nl/?url=<safe-sized Letterboxd poster URL>&w=<tile width>&h=<tile h
 
 `wsrvPosterUrl(posterUrl, w, h)` in `posterLayout.ts` builds this URL. The live on-page preview (`posterPreview.ts`) is unaffected by any of this — it was already loading posters directly from Letterboxd (no proxy, no Workers cost), since a plain `<img>` doesn't need CORS.
 
-## Example: building a wallpaper from scratch
+## Examples (live, tested against production)
+
+**Easiest path — a ready-made wallpaper, no client-side work at all:**
 
 ```
-GET /api/diary.json?username=example&h=800
+GET https://lb.sayed.app/api/wallpaper.jpg?username=abusayed&w=1920&h=1080&count=24
+```
+
+Returns a single composited JPEG, exactly 1920×1080, edge-to-edge, no cropping/stretching. This is what most consumers want — a native app, a scheduled task, a `<link rel="prefetch">`, anywhere a direct image URL works.
+
+**Build it yourself instead** (e.g. you want per-poster control, or your own compositing logic):
+
+```
+GET https://lb.sayed.app/api/diary.json?username=abusayed&h=800
 ```
 
 Returns the diary with every poster pre-sized to 800px source height (snapped to 900, the nearest allowlisted height) — appropriate for, say, a 4-row wallpaper grid where each poster tile is ~800px tall. A native client can use these URLs directly (no proxy needed at all, since a native HTTP client isn't subject to browser CORS). A web client compositing into a `<canvas>` for PNG export instead uses `wsrvPosterUrl()` per poster, as described above.
+
+All three example URLs above (and the one in the [`/api/proxy`](#get-apiproxy--single-call) section) were re-verified live against production immediately before this doc was last updated.
