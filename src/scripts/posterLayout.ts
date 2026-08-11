@@ -6,21 +6,21 @@
 
 export const POSTER_RATIO = 230 / 345; // ≈ 0.6667
 
-// Letterboxd's poster CDN live-resizes on request, but (empirically confirmed):
-// - it rejects any crop whose w:h isn't an *exact* 230:345, no rounding slack — so h
-//   must be a multiple of 3 (w = h*2/3 is only ever an integer when it is);
-// - the max resolution it'll serve varies per poster (presumably tied to that film's
-//   actual source art), so there's no single safe ceiling — callers must be ready for
-//   a sized request to fail and fall back to the default crop (see proxy.ts / posterPreview.ts).
-const MIN_POSTER_SOURCE_H = 345; // previous hardcoded "large" crop — floor so nothing regresses
+// Letterboxd's poster CDN doesn't live-resize to arbitrary dimensions — despite an
+// exact 230:345 ratio being necessary, most exact-ratio heights still 403 outright.
+// It only honors a small, fixed set of heights, confirmed by testing every value
+// below against 10+ posters (including low-res 2026 promo art and old TV specials) —
+// every one of these passed on every poster; everything tried in between (400, 500,
+// 600, 800, 1000, 1200, 2000, 2400, 2700...) failed on most or all of them.
+const SAFE_POSTER_HEIGHTS = [345, 450, 690, 750, 900, 1500, 1800, 3000];
 
 /**
- * Rewrites a Letterboxd poster URL's embedded crop size to fetch a source
- * image no smaller than targetH, at an exact 230:345 ratio (the CDN rejects
- * anything else). Not guaranteed to succeed — see note above.
+ * Rewrites a Letterboxd poster URL's embedded crop size to the smallest confirmed-safe
+ * height that's still >= targetH (see SAFE_POSTER_HEIGHTS), so the request should
+ * always succeed rather than needing a fallback for an arbitrary/rejected size.
  */
 export function sizedPosterUrl(url: string, targetH: number): string {
-  const h = Math.max(MIN_POSTER_SOURCE_H, Math.round(Math.round(targetH) / 3) * 3);
+  const h = SAFE_POSTER_HEIGHTS.find((candidate) => candidate >= targetH) ?? SAFE_POSTER_HEIGHTS.at(-1)!;
   const w = (h / 3) * 2;
   return url.replace(/-0-\d+-0-\d+-crop/, `-0-${w}-0-${h}-crop`);
 }
