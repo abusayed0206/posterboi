@@ -1,11 +1,11 @@
 /**
  * Configurable poster-wall canvas compositor.
  * Natural-size edge-fill: posters at true aspect ratio, edge strips with duplicates.
- * Fetches poster images through the CORS proxy, composites them
- * on a canvas, and triggers a PNG download.
+ * Fetches poster images through wsrv.nl (CORS-safe, long-cached, not our own Worker),
+ * composites them on a canvas, and triggers a PNG download.
  */
 
-import { computeEdgeFillLayout, rowsForCount } from './posterLayout';
+import { computeEdgeFillLayout, rowsForCount, wsrvPosterUrl } from './posterLayout';
 
 interface DownloadEntry {
   title: string;
@@ -22,13 +22,13 @@ function clamp(v: number, lo: number, hi: number) {
   return Math.max(lo, Math.min(hi, v));
 }
 
-async function loadImage(url: string, targetH: number): Promise<HTMLImageElement | null> {
+async function loadImage(url: string, targetW: number, targetH: number): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => resolve(img);
     img.onerror = () => resolve(null);
-    img.src = `/api/proxy?src=${encodeURIComponent(url)}&h=${Math.round(targetH)}`;
+    img.src = wsrvPosterUrl(url, targetW, targetH);
   });
 }
 
@@ -114,7 +114,7 @@ export async function downloadPosterWall(
     .filter((e) => e.tile.poster);
   const imageMap = new Map<number, HTMLImageElement>();
   const loadPromises = entriesWithPosters.map(async (e) => {
-    const img = await loadImage(e.tile.poster!, posterH);
+    const img = await loadImage(e.tile.poster!, posterW, posterH);
     if (img) imageMap.set(e.idx, img);
   });
   await Promise.all(loadPromises);

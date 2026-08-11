@@ -25,6 +25,30 @@ export function sizedPosterUrl(url: string, targetH: number): string {
   return url.replace(/-0-\d+-0-\d+-crop/, `-0-${w}-0-${h}-crop`);
 }
 
+// wsrv.nl (formerly images.weserv.nl) fetches, resizes, and re-serves an image with
+// Access-Control-Allow-Origin: * — a CORS-safe, long-cached image proxy that isn't us,
+// so drawing posters into a canvas for the PNG download no longer costs a Workers request
+// per poster. It caches at its own edge (and Cloudflare's edge in front of it), so repeat
+// requests for the same poster+size never even reach Letterboxd again within maxage.
+const WSRV_MAX_AGE = '24d';
+
+/**
+ * Builds a wsrv.nl URL that fetches a Letterboxd poster (at a CDN-safe source size, see
+ * sizedPosterUrl) and resizes it to exactly w×h — pixel-perfect for a canvas draw, with
+ * no need to route the request through our own Worker.
+ */
+export function wsrvPosterUrl(posterUrl: string, w: number, h: number): string {
+  const source = sizedPosterUrl(posterUrl, h);
+  const params = new URLSearchParams({
+    url: source,
+    w: String(Math.round(w)),
+    h: String(Math.round(h)),
+    fit: 'cover',
+    maxage: WSRV_MAX_AGE,
+  });
+  return `https://wsrv.nl/?${params.toString()}`;
+}
+
 export interface EdgeFillOption {
   rows: number;
   maxCols: number;
