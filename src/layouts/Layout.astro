@@ -80,7 +80,7 @@ const jsonLd = JSON.stringify({
         <meta name="twitter:image" content={ogImageUrl} />
       </>
     )}
-    <script type="application/ld+json" set:html={jsonLd} />
+    <script type="application/ld+json" set:html={jsonLd} is:inline />
   </head>
   <body>
     <div class="wco-drag-region" id="wco-drag-region"></div>

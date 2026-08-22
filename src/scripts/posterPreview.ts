@@ -13,7 +13,6 @@ export interface PreviewEntry {
 export function renderPosterPreview(
   container: HTMLElement,
   entries: PreviewEntry[],
-  username: string,
   config: { width: number; height: number; count: number },
 ): void {
   container.innerHTML = '';

@@ -14,7 +14,7 @@ function jsonResponse(data: unknown, status = 200): Response {
 }
 
 function getCache(): Cache | null {
-  return typeof caches !== 'undefined' ? caches.default : null;
+  return typeof caches !== 'undefined' ? (caches as unknown as { default: Cache }).default : null;
 }
 
 export async function GET({ url }: { url: URL }): Promise<Response> {

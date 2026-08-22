@@ -4,7 +4,7 @@ Public HTTP API for posterboi's Letterboxd data and poster images. Used by the w
 
 Base URL: `https://lb.sayed.app`
 
-Three endpoints: **all calls** (one request, a user's whole recent diary as JSON), **single call** (one request, one poster image), and **combined wall** (one request, the entire poster wall pre-composited into one JPEG — the one most consumers building a wallpaper actually want).
+Two endpoints: **all calls** (one request, a user's whole recent diary as JSON), and **single call** (one request, one poster image).
 
 ---
 
@@ -91,41 +91,6 @@ The image bytes (`image/jpeg`), with:
 
 ---
 
-## `GET /api/wallpaper.jpg` — combined wall
-
-Returns the **entire poster wall as one JPEG**, composited server-side at the exact size you ask for — this is the direct-image-URL endpoint for consumers that just want a ready-made wallpaper (a native app, a scheduled task, `<img src>` anywhere) with no client-side layout/canvas code required at all.
-
-### Query parameters
-
-| Param | Required | Description |
-|---|---|---|
-| `username` | yes | Letterboxd username |
-| `w` | no | Output width in px. Default `1920`. Clamped to `[64, 4096]`. |
-| `h` | no | Output height in px. Default `1080`. Clamped to `[64, 4096]`. |
-| `count` | no | How many posters to include. Default: as many as fit / exist. Capped at `60` regardless (CPU/memory guard — see below). |
-
-### Response
-
-The composited JPEG (`image/jpeg`), `Cache-Control: public, max-age=86400` (24h), also stored in the Cloudflare Cache API keyed by `username`+`w`+`h`+`count` — a cache hit skips regeneration entirely.
-
-### How it's built
-
-Reuses the exact same layout math the client canvas uses (`computeEdgeFillLayout()` in `posterLayout.ts`) — posters keep their true aspect ratio, no cropping/stretching, edge strips filled by duplicating the middle column. Compositing itself uses [`@cf-wasm/photon`](https://www.npmjs.com/package/@cf-wasm/photon), a Rust/WASM image library that actually runs inside a Cloudflare Worker (unlike `sharp` or `node-canvas`, which need native bindings Workers can't load): a blank canvas is allocated, then each poster is fetched directly from Letterboxd (server-side, so no CORS/proxy concerns — the Worker isn't a browser), resized, and `watermark()`-ed onto the canvas at the computed grid position.
-
-### Errors
-
-| Status | When |
-|---|---|
-| `400` | Missing `username`, or an invalid size |
-| `404` | Letterboxd has no such username, or they have no diary entries |
-| `500` | Letterboxd fetch/parse failure |
-
-### Performance note
-
-Generation is **not fast** — compositing many full-resolution posters into a large canvas took ~3–4s locally for a small wall (8 posters, 1080p) and ~10s for a large one (12 posters, 4K), measured against the local dev server. The 24h cache is load-bearing: this endpoint is designed to be hit once per `username`+`w`+`h`+`count` combination per day, not on every page load. `MAX_TILES` (60) and `MAX_DIMENSION` (4096px) in `wallpaper.jpg.ts` exist specifically to keep worst-case generation time and memory (Workers caps around 128MB) bounded — raise them only with a reason to believe the new ceiling still fits comfortably inside your Workers plan's CPU-time limit.
-
----
-
 ## Poster sizing (`h`)
 
 Letterboxd's poster CDN does **not** live-resize to arbitrary dimensions, despite appearing to at first. It enforces rules that aren't documented anywhere by Letterboxd — confirmed here by direct testing against the CDN across 10+ posters (deliberately including worst cases: unreleased 2026 promo art, old TV specials, obscure titles):
@@ -160,20 +125,10 @@ https://wsrv.nl/?url=<safe-sized Letterboxd poster URL>&w=<tile width>&h=<tile h
 
 ## Examples (live, tested against production)
 
-**Easiest path — a ready-made wallpaper, no client-side work at all:**
-
-```
-GET https://lb.sayed.app/api/wallpaper.jpg?username=abusayed&w=1920&h=1080&count=24
-```
-
-Returns a single composited JPEG, exactly 1920×1080, edge-to-edge, no cropping/stretching. This is what most consumers want — a native app, a scheduled task, a `<link rel="prefetch">`, anywhere a direct image URL works.
-
-**Build it yourself instead** (e.g. you want per-poster control, or your own compositing logic):
-
 ```
 GET https://lb.sayed.app/api/diary.json?username=abusayed&h=800
 ```
 
-Returns the diary with every poster pre-sized to 800px source height (snapped to 900, the nearest allowlisted height) — appropriate for, say, a 4-row wallpaper grid where each poster tile is ~800px tall. A native client can use these URLs directly (no proxy needed at all, since a native HTTP client isn't subject to browser CORS). A web client compositing into a `<canvas>` for PNG export instead uses `wsrvPosterUrl()` per poster, as described above.
+Returns the diary with every poster pre-sized to 800px source height (snapped to 900, the nearest allowlisted height) — appropriate for, say, a 4-row poster-wall grid where each tile is ~800px tall. A native client can use these URLs directly (no proxy needed at all, since a native HTTP client isn't subject to browser CORS). A web client compositing into a `<canvas>` for PNG export instead uses `wsrvPosterUrl()` per poster, as described above.
 
-All three example URLs above (and the one in the [`/api/proxy`](#get-apiproxy--single-call) section) were re-verified live against production immediately before this doc was last updated.
+Both example URLs above (and the one in the [`/api/proxy`](#get-apiproxy--single-call) section) were re-verified live against production immediately before this doc was last updated.

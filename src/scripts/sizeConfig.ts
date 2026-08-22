@@ -1,13 +1,13 @@
 import { getPresetGroups, CUSTOM_ID, DEFAULT_WIDTH, DEFAULT_HEIGHT, DEFAULT_POSTERS } from './posterSizes';
-import { getEdgeFillOptions, rowsForCount } from './posterLayout';
+import { getEdgeFillOptions } from './posterLayout';
 
 const ROUND_STEPS = [6, 12, 18, 24, 36, 48, 72, 100, 150, 200];
 
 export function initSizeConfig(root: HTMLElement, availableCount: number): void {
-  const sel = root.querySelector('#sc-preset') as HTMLSelectElement;
+  const sel = root.querySelector('#sc-preset') as unknown as HTMLSelectElement;
   const wInput = root.querySelector('#sc-width') as HTMLInputElement;
   const hInput = root.querySelector('#sc-height') as HTMLInputElement;
-  const countSel = root.querySelector('#sc-count') as HTMLSelectElement;
+  const countSel = root.querySelector('#sc-count') as unknown as HTMLSelectElement;
 
   // Rebuild the count dropdown from edge-fill options.
   // Prefer curated round steps that appear in the option set,

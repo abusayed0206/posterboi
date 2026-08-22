@@ -18,7 +18,6 @@
 	"dependencies": {
 		"@astrojs/cloudflare": "^14.1.7",
 		"@astrojs/sitemap": "^3.7.3",
-		"@cf-wasm/photon": "^0.4.0",
 		"astro": "^7.1.6",
 		"cheerio": "^1.2.0"
 	},

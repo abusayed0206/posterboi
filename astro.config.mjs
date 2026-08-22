@@ -29,7 +29,7 @@ export default defineConfig({
         prefer_related_applications: false,
         dir: 'ltr',
         related_applications: [
-          { platform: 'windows', id: '9MTV7MQJWP37' },
+          { platform: 'windows', url: 'https://apps.microsoft.com/detail/9MTV7MQJWP37', id: '9MTV7MQJWP37' },
         ],
         background_color: '#faf9f6',
         theme_color: '#faf9f6',

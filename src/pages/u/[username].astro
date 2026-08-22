@@ -65,6 +65,16 @@ const { entries, error } = await fetchDiary(username);
     )}
 
     <footer class="footer">
+      <div class="store-cta">
+        <span class="store-cta-text">Set your Letterboxd diary as your wallpaper</span>
+        <a
+          class="store-badge"
+          href="https://get.microsoft.com/installer/download/9n8jqgg8r5mq?referrer=appbadge"
+          target="_self"
+        >
+          <img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200" alt="Get posterboi from Microsoft" />
+        </a>
+      </div>
       <div class="footer-inner">
         <span class="footer-brand">posterboi</span>
         <span class="footer-sep">/</span>
@@ -196,6 +206,32 @@ const { entries, error } = await fetchDiary(username);
     text-align: center;
   }
 
+  .store-cta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .store-cta-text {
+    font-family: var(--pb-font-mono);
+    font-size: 0.65rem;
+    color: var(--pb-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .store-badge {
+    display: inline-flex;
+    line-height: 0;
+  }
+
+  .store-badge img {
+    display: block;
+    height: auto;
+  }
+
   .footer-inner {
     font-family: var(--pb-font-mono);
     font-size: 0.6rem;
@@ -275,11 +311,11 @@ const { entries, error } = await fetchDiary(username);
     const sizeConfig = document.getElementById('size-config');
     const getter = sizeConfig && (sizeConfig as any).__getSizeConfig;
     const cfg = getter ? getter() : { width: 1920, height: 1080, count: Math.min(DEFAULT_POSTERS, entries.length) };
-    renderPosterPreview(previewContainer, entries, username, cfg);
+    renderPosterPreview(previewContainer, entries, cfg);
 
     sizeConfig?.addEventListener('sizeconfigchange', () => {
       const c = (sizeConfig as any).__getSizeConfig?.() || cfg;
-      renderPosterPreview(previewContainer, entries, username, c);
+      renderPosterPreview(previewContainer, entries, c);
     });
   }
 </script>
