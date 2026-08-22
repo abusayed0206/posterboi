@@ -5,20 +5,19 @@ Type a Letterboxd username. Get their poster wall — edge to edge, ready to dow
 [![Live](https://img.shields.io/badge/Live-lb.sayed.app-brightgreen)](https://lb.sayed.app)
 [![Microsoft Store](https://img.shields.io/badge/Microsoft%20Store-9MTV7MQJWP37-blue)](https://apps.microsoft.com/detail/9MTV7MQJWP37)
 
-Set your Letterboxd diary as your wallpaper:
-
-<a href="https://get.microsoft.com/installer/download/9n8jqgg8r5mq?referrer=appbadge" target="_self">
-    <img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200"/>
-</a>
-
 ---
 
 ## 📥 Get it
 
-| Platform            | Link                                                                                                                                                                                                  |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Web**             | [https://lb.sayed.app](https://lb.sayed.app)                                                                                                                                                          |
-| **Microsoft Store** | <a href="https://apps.microsoft.com/detail/9MTV7MQJWP37" target="_blank"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200" alt="Download posterboi from Microsoft Store"/></a> |
+Set your Letterboxd diary as your wallpaper — install the Windows app from either link below:
+
+<a href="https://apps.microsoft.com/detail/9MTV7MQJWP37" target="_blank"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200" alt="Download posterboi from the Microsoft Store"/></a>
+<a href="https://get.microsoft.com/installer/download/9n8jqgg8r5mq?referrer=appbadge" target="_self"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200" alt="Install posterboi directly"/></a>
+
+| Platform | Link |
+| --- | --- |
+| **Web** | [https://lb.sayed.app](https://lb.sayed.app) |
+| **Windows app** | [Store listing](https://apps.microsoft.com/detail/9MTV7MQJWP37) · [Direct install](https://get.microsoft.com/installer/download/9n8jqgg8r5mq?referrer=appbadge) — Store ID `9MTV7MQJWP37`, package `abusayed.dev.posterboi` |
 
 ---
 
@@ -114,14 +113,6 @@ Key scripts:
 - **Hosting:** Cloudflare Workers
 - **PWA:** `@vite-pwa/astro` — installable, Windows Store–ready manifest
 - **Poster wall:** custom layout engine with edge-fill, shared between the browser canvas renderer (`<canvas>` PNG download) and the live DOM preview
-
----
-
-## 📦 Microsoft Store
-
-- **Store ID:** `9MTV7MQJWP37`
-- **URL:** https://apps.microsoft.com/detail/9MTV7MQJWP37
-- **Package:** `abusayed.dev.posterboi` · PFN `abusayed.dev.posterboi_a7ccwk4vg4vf2`
 
 ---
 
