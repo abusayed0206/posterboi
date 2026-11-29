@@ -1,5 +1,10 @@
 ---
 import Layout from '../layouts/Layout.astro';
+
+const legacyUsername = Astro.url.searchParams.get('username');
+if (legacyUsername && /^[a-z0-9_]+$/i.test(legacyUsername)) {
+  return Astro.redirect(`/u/${legacyUsername}`, 301);
+}
 ---
 
 <Layout title="posterboi" description="Type a Letterboxd username. Get their poster wall." canonical="/">
@@ -306,7 +311,10 @@ import Layout from '../layouts/Layout.astro';
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const username = input.value.trim();
-    if (!username) return;
+    if (!/^[a-z0-9_]+$/i.test(username)) {
+      status.textContent = 'Enter a valid Letterboxd username.';
+      return;
+    }
 
     status.textContent = 'FETCHING...';
     status.className = 'status';
