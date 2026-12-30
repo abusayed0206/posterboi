@@ -4,7 +4,7 @@
 // Runs automatically via `npm run prebuild` (before `astro build`).
 //
 // The site origin resolves from the same env var Astro uses:
-//   process.env.SITE_URL || 'https://lb.sayed.app'
+//   process.env.SITE_URL || 'https://posterboi.sayed.app'
 // so the real domain is activated purely by setting SITE_URL at deploy.
 
 import sharp from 'sharp';
@@ -16,7 +16,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC_DIR = join(ROOT, 'public');
 const ICON_PATH = join(PUBLIC_DIR, 'icon.png');
 
-const SITE = (process.env.SITE_URL || 'https://lb.sayed.app').replace(/\/+$/, '');
+const SITE = (process.env.SITE_URL || 'https://posterboi.sayed.app').replace(/\/+$/, '');
 
 const W = 1200;
 const H = 630;

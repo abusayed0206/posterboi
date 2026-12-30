@@ -2,7 +2,7 @@
 
 Public HTTP API for posterboi's Letterboxd data and poster images. Used by the web app itself, and safe to call directly from other clients (e.g. a native app) since there's no auth/session — every response is derived from a public Letterboxd profile.
 
-Base URL: `https://lb.sayed.app`
+Base URL: `https://posterboi.sayed.app`
 
 Two endpoints: **all calls** (one request, a user's whole recent diary as JSON), and **single call** (one request, one poster image).
 
@@ -126,7 +126,7 @@ https://wsrv.nl/?url=<safe-sized Letterboxd poster URL>&w=<tile width>&h=<tile h
 ## Examples (live, tested against production)
 
 ```
-GET https://lb.sayed.app/api/diary.json?username=abusayed&h=800
+GET https://posterboi.sayed.app/api/diary.json?username=abusayed&h=800
 ```
 
 Returns the diary with every poster pre-sized to 800px source height (snapped to 900, the nearest allowlisted height) — appropriate for, say, a 4-row poster-wall grid where each tile is ~800px tall. A native client can use these URLs directly (no proxy needed at all, since a native HTTP client isn't subject to browser CORS). A web client compositing into a `<canvas>` for PNG export instead uses `wsrvPosterUrl()` per poster, as described above.
