@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-**posterboi** — type a Letterboxd username, get their recently-watched films as a downloadable poster-wall PNG, sized to a chosen social-platform preset (or custom dimensions). Astro 7 SSR app deployed to Cloudflare Workers. Live at https://lb.sayed.app, also packaged as a Windows Store PWA (see `Posterboi/`, `MS-STORE-LISTING.md`).
+**posterboi** — type a Letterboxd username, get their recently-watched films as a downloadable poster-wall PNG, sized to a chosen social-platform preset (or custom dimensions). Astro 7 SSR app deployed to Cloudflare Workers. Live at https://posterboi.sayed.app (and at https://lb.sayed.app, which the Store app opens: never redirect it), also packaged as a Windows Store PWA (see `Posterboi/`, `MS-STORE-LISTING.md`).
 
 ## Commands
 

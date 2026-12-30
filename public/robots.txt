@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://lb.sayed.app/sitemap-index.xml
+Sitemap: https://posterboi.sayed.app/sitemap-index.xml

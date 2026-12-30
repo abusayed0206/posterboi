@@ -7,7 +7,8 @@ import AstroPWA from '@vite-pwa/astro';
 
 // https://astro.build/config
 export default defineConfig({
-  site: process.env.SITE_URL || 'https://lb.sayed.app',
+  // lb.sayed.app must keep serving the site without a redirect: the Store app is tied to that address.
+  site: process.env.SITE_URL || 'https://posterboi.sayed.app',
   output: 'server',
   adapter: cloudflare(),
   integrations: [

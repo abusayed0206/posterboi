@@ -2,7 +2,7 @@
 
 Type a Letterboxd username. Get their poster wall — edge to edge, ready to download and share.
 
-[![Live](https://img.shields.io/badge/Live-lb.sayed.app-brightgreen)](https://lb.sayed.app)
+[![Live](https://img.shields.io/badge/Live-posterboi.sayed.app-brightgreen)](https://posterboi.sayed.app)
 
 ---
 
@@ -10,7 +10,7 @@ Type a Letterboxd username. Get their poster wall — edge to edge, ready to dow
 
 | Platform | Link |
 | --- | --- |
-| **Web** | [https://lb.sayed.app](https://lb.sayed.app) |
+| **Web** | [https://posterboi.sayed.app](https://posterboi.sayed.app) |
 | **Windows — Microsoft Store** | <a href="https://apps.microsoft.com/detail/9MTV7MQJWP37" target="_blank"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200" alt="Download posterboi from the Microsoft Store"/></a> |
 | **Windows — set as wallpaper** | <a href="https://get.microsoft.com/installer/download/9n8jqgg8r5mq?referrer=appbadge" target="_self"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200" alt="Install posterboi and set your Letterboxd diary as your wallpaper"/></a> |
 
@@ -73,8 +73,8 @@ Two endpoints, no auth required — full contract, sizing rules, and caching beh
 
 | Endpoint | Returns | Example |
 | --- | --- | --- |
-| `GET /api/diary.json` | JSON — a user's whole diary in one call | [`/api/diary.json?username=abusayed`](https://lb.sayed.app/api/diary.json?username=abusayed) |
-| `GET /api/proxy` | A single poster image, CORS-safe, optionally re-sized | [`/api/proxy?src=<poster URL>&h=900`](https://lb.sayed.app/api/proxy?src=https%3A%2F%2Fa.ltrbxd.com%2Fresized%2Ffilm-poster%2F1%2F4%2F5%2F4%2F1%2F5%2F1%2F1454151-dhurandhar-the-revenge-0-230-0-345-crop.jpg%3Fv%3D567766a7ed&h=900) |
+| `GET /api/diary.json` | JSON — a user's whole diary in one call | [`/api/diary.json?username=abusayed`](https://posterboi.sayed.app/api/diary.json?username=abusayed) |
+| `GET /api/proxy` | A single poster image, CORS-safe, optionally re-sized | [`/api/proxy?src=<poster URL>&h=900`](https://posterboi.sayed.app/api/proxy?src=https%3A%2F%2Fa.ltrbxd.com%2Fresized%2Ffilm-poster%2F1%2F4%2F5%2F4%2F1%2F5%2F1%2F1454151-dhurandhar-the-revenge-0-230-0-345-crop.jpg%3Fv%3D567766a7ed&h=900) |
 
 ---
 
@@ -125,4 +125,4 @@ posterboi does not collect, store, or share any personal data. It only fetches p
 
 ## License
 
-[MIT](LICENSE) © Abu Sayed · [https://lb.sayed.app](https://lb.sayed.app)
+[MIT](LICENSE) © Abu Sayed · [https://posterboi.sayed.app](https://posterboi.sayed.app)
