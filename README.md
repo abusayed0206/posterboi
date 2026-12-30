@@ -14,6 +14,12 @@ Type a Letterboxd username. Get their poster wall — edge to edge, ready to dow
 | **Windows — Microsoft Store** | <a href="https://apps.microsoft.com/detail/9MTV7MQJWP37" target="_blank"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200" alt="Download posterboi from the Microsoft Store"/></a> |
 | **Windows — set as wallpaper** | <a href="https://get.microsoft.com/installer/download/9n8jqgg8r5mq?referrer=appbadge" target="_self"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200" alt="Install posterboi and set your Letterboxd diary as your wallpaper"/></a> |
 
+With winget, from the Microsoft Store:
+
+```powershell
+winget install 9MTV7MQJWP37 --source msstore
+```
+
 ---
 
 ## What is posterboi?
