@@ -125,4 +125,4 @@ posterboi does not collect, store, or share any personal data. It only fetches p
 
 ## License
 
-© abusayed.dev · [https://lb.sayed.app](https://lb.sayed.app)
+[MIT](LICENSE) © Abu Sayed · [https://lb.sayed.app](https://lb.sayed.app)
